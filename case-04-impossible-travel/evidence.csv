@@ -1,0 +1,5 @@
+TimeGenerated,UserPrincipalName,IPAddress,ResultType,City,Country,Latitude,Longitude,AppDisplayName,ClientAppUsed,DeviceId,IsCompliant,AuthenticationRequirement
+2026-09-08T07:52:10Z,procurement.analyst@contoso.example,198.51.100.60,0,Cape Town,ZA,-33.9249,18.4241,Microsoft 365,Mobile Apps and Desktop clients,DEV-0042,true,multiFactorAuthentication
+2026-09-08T08:03:41Z,procurement.analyst@contoso.example,192.0.2.45,0,Amsterdam,NL,52.3676,4.9041,SharePoint Online,Mobile Apps and Desktop clients,DEV-0042,true,singleFactorAuthentication
+2026-09-08T08:41:15Z,procurement.analyst@contoso.example,198.51.100.60,0,Cape Town,ZA,-33.9249,18.4241,Microsoft Teams,Mobile Apps and Desktop clients,DEV-0042,true,singleFactorAuthentication
+2026-09-08T09:20:48Z,procurement.analyst@contoso.example,198.51.100.60,0,Cape Town,ZA,-33.9249,18.4241,OneDrive,Mobile Apps and Desktop clients,DEV-0042,true,singleFactorAuthentication

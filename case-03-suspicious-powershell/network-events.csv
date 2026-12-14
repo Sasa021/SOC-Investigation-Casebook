@@ -1,0 +1,4 @@
+TimeGenerated,DeviceName,InitiatingProcessFileName,RemoteIP,RemotePort,RemoteUrl,ActionType
+2026-08-25T09:03:51Z,WKS-OPS-031,powershell.exe,198.51.100.50,80,http://198.51.100.50/a.ps1,ConnectionSuccess
+2026-08-25T09:04:21Z,WKS-OPS-031,powershell.exe,198.51.100.50,443,https://198.51.100.50/beacon,ConnectionSuccess
+2026-08-25T09:34:38Z,WKS-OPS-031,powershell.exe,198.51.100.50,443,https://198.51.100.50/beacon,ConnectionSuccess

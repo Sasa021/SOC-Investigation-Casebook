@@ -24,7 +24,7 @@ Did the failed sign-in sequence represent ordinary user error, automated guessin
 
 | Time (UTC) | Event | Analyst interpretation |
 |---|---|---|
-| 08:00:11–08:08:06 | Eight failures from `203.0.113.77` | Repetition and cadence exceed a likely single typing error |
+| 08:00:11 to 08:08:06 | Eight failures from `203.0.113.77` | Repetition and cadence exceed a likely single typing error |
 | 08:09:24 | Successful browser sign-in from the same IP | Strong indicator that a valid password was obtained or guessed |
 | 08:20:09 | Successful sign-in from `198.51.100.24` on a managed iOS device | Potential legitimate user activity; creates a location/device inconsistency requiring validation |
 

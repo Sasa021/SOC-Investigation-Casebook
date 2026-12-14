@@ -1,0 +1,42 @@
+// Portfolio queries for suspicious PowerShell on endpoints.
+// Table names follow Microsoft Defender for Endpoint tables as surfaced in Microsoft Sentinel.
+// Run each query on its own. Tune the parent process list and exclusions against your baseline.
+
+// Query 1: PowerShell started by an Office application with an encoded command or hidden window.
+let Lookback = 24h;
+let OfficeParents = dynamic(["winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "onenote.exe"]);
+DeviceProcessEvents
+| where TimeGenerated >= ago(Lookback)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where InitiatingProcessFileName in~ (OfficeParents)
+| extend EncodedCommand = ProcessCommandLine matches regex @"(?i)\s-e(nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{20,}"
+| extend HiddenWindow = ProcessCommandLine matches regex @"(?i)-w(indowstyle)?\s+hidden"
+| where EncodedCommand or HiddenWindow
+| project
+    TimeGenerated,
+    DeviceName,
+    AccountName,
+    ParentProcess = InitiatingProcessFileName,
+    ParentCommandLine = InitiatingProcessCommandLine,
+    ProcessCommandLine,
+    EncodedCommand,
+    HiddenWindow
+| order by TimeGenerated asc
+
+// Query 2: a scheduled task created by PowerShell, which is a common persistence step.
+// Decode any encoded command found above outside the SIEM, for example in PowerShell:
+//   [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded))
+let Lookback = 24h;
+DeviceProcessEvents
+| where TimeGenerated >= ago(Lookback)
+| where FileName =~ "schtasks.exe"
+| where ProcessCommandLine has "/create"
+| where InitiatingProcessFileName in~ ("powershell.exe", "pwsh.exe")
+| project
+    TimeGenerated,
+    DeviceName,
+    AccountName,
+    TaskCommandLine = ProcessCommandLine,
+    ParentProcess = InitiatingProcessFileName,
+    ParentCommandLine = InitiatingProcessCommandLine
+| order by TimeGenerated asc

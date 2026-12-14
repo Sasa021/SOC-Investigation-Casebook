@@ -30,6 +30,18 @@ This matrix makes the relationship between portfolio evidence and certification 
 | Risk-based severity rationale | Connects technical evidence to business impact |
 | Containment and recovery plan | Applies incident response and access-control principles |
 | Synthetic data and limitations | Demonstrates ethical conduct and evidence discipline |
+| Phishing triage with header and click evidence (Case 02) | Separates delivery, exposure and compromise, and scopes response to what the evidence supports |
+| Process tree and persistence analysis (Case 03) | Recognises attacker tradecraft on endpoints and contrasts it with a routine management baseline |
+| Impossible travel tuning (Case 04) | Closes a benign alert correctly and improves the detection with named locations and device context |
+
+## Case coverage by certification topic
+
+| Case | SC-200 topics | ISC2 CC domains |
+|---|---|---|
+| 01 Password guessing | Detections, incident response, threat hunting | Access Controls Concepts, Security Operations |
+| 02 Phishing | Incident response, threat hunting across email data | Security Principles, Incident Response Concepts |
+| 03 Suspicious PowerShell | Endpoint detections, incident response, threat hunting | Security Operations, Incident Response Concepts |
+| 04 Impossible travel | Detection tuning, identity investigation | Access Controls Concepts, Security Operations |
 
 ## Maintenance note
 
