@@ -1,0 +1,2 @@
+TimeGenerated,NetworkMessageId,AccountUpn,ActionType,Url,IPAddress
+2026-08-11T07:58:12Z,nm-0002,finance.clerk@contoso.example,ClickAllowed,https://contoso-payroll.example/confirm/login,198.51.100.81

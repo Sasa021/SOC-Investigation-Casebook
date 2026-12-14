@@ -1,0 +1,26 @@
+SIMULATED LAB DATA. Synthetic message headers written for this practice case.
+Domains use the reserved .example top level domain and IP addresses use documentation ranges.
+
+Return-Path: <bounce@mailer-x7.example>
+Received: from mailer-x7.example (mailer-x7.example [203.0.113.140])
+        by mx.contoso.example with ESMTPS; Tue, 11 Aug 2026 07:42:15 +0000
+Authentication-Results: mx.contoso.example;
+        spf=fail (sender IP is 203.0.113.140) smtp.mailfrom=mailer-x7.example;
+        dkim=none (message not signed);
+        dmarc=fail action=none header.from=contoso-payroll.example
+Received-SPF: Fail (mx.contoso.example: domain of mailer-x7.example does not designate 203.0.113.140 as permitted sender)
+From: "Contoso Payroll Team" <payroll@contoso-payroll.example>
+Reply-To: payroll.help@contoso-payroll.example
+To: finance.clerk@contoso.example
+Subject: Action required: confirm your payroll details before Friday
+Date: Tue, 11 Aug 2026 07:41:55 +0000
+Message-ID: <20260811074155.4471@mailer-x7.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset="UTF-8"
+X-Mailer: BulkSend 2.3
+
+Body summary (not the raw HTML):
+  Greeting: "Dear employee"
+  Claim: payroll records must be confirmed before Friday or the next salary payment will be delayed.
+  Link text: "Confirm my payroll details"
+  Link target: https://contoso-payroll.example/confirm/login

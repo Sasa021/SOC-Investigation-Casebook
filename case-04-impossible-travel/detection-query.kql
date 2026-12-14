@@ -1,0 +1,81 @@
+// Portfolio queries for impossible travel on successful sign ins.
+// Run each query on its own. Table and column names follow the Microsoft Entra SigninLogs table.
+// Tune the speed threshold and the minimum distance to the organisation's travel and VPN patterns.
+
+// Query 1: baseline detection. Flags two successful sign ins by one user whose implied speed is not plausible.
+let Lookback = 24h;
+let MinDistanceKm = 500.0;
+let MaxPlausibleSpeedKmh = 900.0;
+SigninLogs
+| where TimeGenerated >= ago(Lookback)
+| where ResultType == "0"
+| extend
+    City = tostring(LocationDetails.city),
+    Country = tostring(LocationDetails.countryOrRegion),
+    Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+    Longitude = todouble(LocationDetails.geoCoordinates.longitude),
+    DeviceId = tostring(DeviceDetail.deviceId)
+| where isnotnull(Latitude) and isnotnull(Longitude)
+| project TimeGenerated, UserPrincipalName, IPAddress, City, Country, Latitude, Longitude, DeviceId, AppDisplayName
+| sort by UserPrincipalName asc, TimeGenerated asc
+| extend
+    PrevUser = prev(UserPrincipalName),
+    PrevTime = prev(TimeGenerated),
+    PrevIP = prev(IPAddress),
+    PrevCity = prev(City),
+    PrevLatitude = prev(Latitude),
+    PrevLongitude = prev(Longitude),
+    PrevDeviceId = prev(DeviceId)
+| where UserPrincipalName == PrevUser
+| extend
+    DistanceKm = geo_distance_2points(Longitude, Latitude, PrevLongitude, PrevLatitude) / 1000.0,
+    MinutesApart = max_of(datetime_diff("minute", TimeGenerated, PrevTime), 1)
+| extend ImpliedSpeedKmh = DistanceKm / (MinutesApart / 60.0)
+| where DistanceKm >= MinDistanceKm and ImpliedSpeedKmh > MaxPlausibleSpeedKmh
+| extend SameDevice = (DeviceId == PrevDeviceId and isnotempty(DeviceId))
+| project
+    UserPrincipalName,
+    PrevTime,
+    PrevCity,
+    PrevIP,
+    TimeGenerated,
+    City,
+    IPAddress,
+    DistanceKm = round(DistanceKm, 0),
+    MinutesApart,
+    ImpliedSpeedKmh = round(ImpliedSpeedKmh, 0),
+    SameDevice
+| order by ImpliedSpeedKmh desc
+
+// Query 2: tuned detection. Same logic, but ignores sign ins from known corporate egress addresses
+// and keeps alerts only when the device also changed, which raises the chance the alert is real.
+let Lookback = 24h;
+let MinDistanceKm = 500.0;
+let MaxPlausibleSpeedKmh = 900.0;
+let TrustedEgress = dynamic(["192.0.2.45", "198.51.100.60"]);
+SigninLogs
+| where TimeGenerated >= ago(Lookback)
+| where ResultType == "0"
+| where IPAddress !in (TrustedEgress)
+| extend
+    City = tostring(LocationDetails.city),
+    Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+    Longitude = todouble(LocationDetails.geoCoordinates.longitude),
+    DeviceId = tostring(DeviceDetail.deviceId)
+| where isnotnull(Latitude) and isnotnull(Longitude)
+| project TimeGenerated, UserPrincipalName, IPAddress, City, Latitude, Longitude, DeviceId
+| sort by UserPrincipalName asc, TimeGenerated asc
+| extend
+    PrevUser = prev(UserPrincipalName),
+    PrevTime = prev(TimeGenerated),
+    PrevLatitude = prev(Latitude),
+    PrevLongitude = prev(Longitude),
+    PrevDeviceId = prev(DeviceId)
+| where UserPrincipalName == PrevUser
+| extend
+    DistanceKm = geo_distance_2points(Longitude, Latitude, PrevLongitude, PrevLatitude) / 1000.0,
+    MinutesApart = max_of(datetime_diff("minute", TimeGenerated, PrevTime), 1)
+| extend ImpliedSpeedKmh = DistanceKm / (MinutesApart / 60.0)
+| where DistanceKm >= MinDistanceKm and ImpliedSpeedKmh > MaxPlausibleSpeedKmh
+| where DeviceId != PrevDeviceId
+| project UserPrincipalName, PrevTime, TimeGenerated, DistanceKm = round(DistanceKm, 0), ImpliedSpeedKmh = round(ImpliedSpeedKmh, 0), DeviceId, PrevDeviceId

@@ -6,7 +6,7 @@ let SuccessWindow = 30m;
 let FailedSignIns = materialize(
     SigninLogs
     | where TimeGenerated >= ago(Lookback)
-    | where ResultType != 0
+    | where ResultType != "0"
     | summarize
         FailedAttempts = count(),
         FirstFailure = min(TimeGenerated),
@@ -19,7 +19,7 @@ let FailedSignIns = materialize(
 let SuccessfulSignIns =
     SigninLogs
     | where TimeGenerated >= ago(Lookback)
-    | where ResultType == 0
+    | where ResultType == "0"
     | project
         UserPrincipalName,
         IPAddress,

@@ -1,0 +1,63 @@
+// Portfolio query: inbound mail from lookalike domains that failed authentication,
+// joined to the links it contained and to any user clicks on those links.
+// Table names follow Microsoft Defender XDR email tables as surfaced in Microsoft Sentinel.
+// Tune the organisation domain and the brand keyword to your own environment.
+let Lookback = 7d;
+let OrgDomain = "contoso.example";
+let BrandKeyword = "contoso";
+let SuspectMail =
+    EmailEvents
+    | where TimeGenerated >= ago(Lookback)
+    | where EmailDirection == "Inbound"
+    | where SenderFromDomain != OrgDomain
+    | where SenderFromDomain contains BrandKeyword
+    | extend Auth = parse_json(AuthenticationDetails)
+    | extend SPF = tostring(Auth.SPF), DKIM = tostring(Auth.DKIM), DMARC = tostring(Auth.DMARC)
+    | where SPF == "fail" or DMARC == "fail"
+    | project
+        MailTime = TimeGenerated,
+        NetworkMessageId,
+        SenderFromAddress,
+        SenderFromDomain,
+        SenderIPv4,
+        RecipientEmailAddress,
+        Subject,
+        SPF,
+        DKIM,
+        DMARC,
+        DeliveryAction,
+        DeliveryLocation;
+let MailUrls =
+    EmailUrlInfo
+    | where TimeGenerated >= ago(Lookback)
+    | project NetworkMessageId, Url, UrlDomain;
+let Clicks =
+    UrlClickEvents
+    | where TimeGenerated >= ago(Lookback)
+    | project
+        NetworkMessageId,
+        ClickTime = TimeGenerated,
+        ClickedBy = AccountUpn,
+        ClickAction = ActionType,
+        ClickIP = IPAddress;
+SuspectMail
+| join kind=inner MailUrls on NetworkMessageId
+| join kind=leftouter Clicks on NetworkMessageId
+| extend Clicked = isnotempty(ClickTime)
+| project
+    MailTime,
+    SenderFromAddress,
+    SenderIPv4,
+    RecipientEmailAddress,
+    Subject,
+    SPF,
+    DKIM,
+    DMARC,
+    DeliveryLocation,
+    UrlDomain,
+    Url,
+    Clicked,
+    ClickTime,
+    ClickAction,
+    ClickIP
+| order by Clicked desc, MailTime asc
